@@ -20,6 +20,7 @@ private:
     juce::dsp::IIR::Filter<float> lpfInter;
     juce::dsp::IIR::Filter<float> lpfOutput;
     juce::dsp::IIR::Filter<float> hpfOutput;
+    juce::dsp::IIR::Filter<float> lowMidCut;
 
     static inline float fastTanh(float x)
     {
@@ -28,10 +29,6 @@ private:
         return x * (27.0f + x * x) / (27.0f + 9.0f * x * x);
     }
 
-    static inline float compensateLevel(float d)
-    {
-        return 1.0f / (1.0f + d * 0.5f);
-    }
 };
 
 //==============================================================================

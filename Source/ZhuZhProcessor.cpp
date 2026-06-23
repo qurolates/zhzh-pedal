@@ -7,9 +7,10 @@ void ZhuZhDSPChannel::prepare(double sr)
     sampleRate = sr;
 
     *hpfInput.coefficients = *juce::dsp::IIR::Coefficients<float>::makeHighPass(sampleRate, 5.0);
-    *lpfInter.coefficients = *juce::dsp::IIR::Coefficients<float>::makeLowPass(sampleRate, 8000.0);
-    *lpfOutput.coefficients = *juce::dsp::IIR::Coefficients<float>::makeLowPass(sampleRate, 5000.0);
+    *lpfInter.coefficients = *juce::dsp::IIR::Coefficients<float>::makeLowPass(sampleRate, 12000.0);
+    *lpfOutput.coefficients = *juce::dsp::IIR::Coefficients<float>::makeLowPass(sampleRate, 7000.0);
     *hpfOutput.coefficients = *juce::dsp::IIR::Coefficients<float>::makeHighPass(sampleRate, 20.0);
+    *lowMidCut.coefficients = *juce::dsp::IIR::Coefficients<float>::makePeakFilter(sampleRate, 75.0, 0.7f, 0.4f);
 }
 
 void ZhuZhDSPChannel::reset()
@@ -18,6 +19,7 @@ void ZhuZhDSPChannel::reset()
     lpfInter.reset();
     lpfOutput.reset();
     hpfOutput.reset();
+    lowMidCut.reset();
 }
 
 float ZhuZhDSPChannel::processSample(float input)
@@ -26,18 +28,22 @@ float ZhuZhDSPChannel::processSample(float input)
 
     // STAGE 1 — IC1 input amplifier
     x = hpfInput.processSample(x);
-    x *= drive * 4.0f;
+    float gain = 1.0f + drive * 50.0f;
+    x *= gain;
 
     // INTER-STAGE — RC filter (noise suppression)
     x = lpfInter.processSample(x);
 
-    // STAGE 2 — IC2 output amplifier (gentle saturation)
+    // STAGE 2 — IC2 output amplifier (hard saturation)
     x = fastTanh(x);
+    x = fastTanh(x * 1.8f);
+    x = fastTanh(x * 1.3f);
 
     // OUTPUT — tone shaping and DC block
     x = lpfOutput.processSample(x);
     x = hpfOutput.processSample(x);
-    x *= compensateLevel(drive);
+    x = lowMidCut.processSample(x);
+    x *= 0.25f;
 
     return x;
 }

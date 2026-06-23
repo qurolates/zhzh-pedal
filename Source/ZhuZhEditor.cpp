@@ -9,10 +9,10 @@ ZhuZhAudioProcessorEditor::ZhuZhAudioProcessorEditor (ZhuZhAudioProcessor& p)
 
     driveSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     driveSlider.setTextBoxStyle (juce::Slider::NoTextBox, true, 0, 0);
-    driveSlider.setColour (juce::Slider::rotarySliderFillColourId, juce::Colour(0xFFE85D2A));
-    driveSlider.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xFF555555));
+    driveSlider.setColour (juce::Slider::rotarySliderFillColourId, juce::Colour(0xFF222222));
+    driveSlider.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xFF444444));
     driveSlider.setColour (juce::Slider::thumbColourId, juce::Colours::white.withAlpha(0.9f));
-    driveSlider.setColour (juce::Slider::backgroundColourId, juce::Colour(0xFF1A1A1A));
+    driveSlider.setColour (juce::Slider::backgroundColourId, juce::Colour(0xFF111111));
     addAndMakeVisible (driveSlider);
 
     driveAttachment = std::make_unique<juce::SliderParameterAttachment>
@@ -46,11 +46,11 @@ void ZhuZhAudioProcessorEditor::paint (juce::Graphics& g)
 
 void ZhuZhAudioProcessorEditor::resized()
 {
-    int knobSize = 120;
-    int labelH = 24;
+    int knobSize = 70;
+    int labelH = 20;
     int centerX = (getWidth() - knobSize) / 2;
-    int topY = (getHeight() - knobSize - labelH) / 2;
+    int topY = 60;
 
     driveLabel.setBounds (centerX, topY, knobSize, labelH);
-    driveSlider.setBounds (centerX, topY + labelH + 8, knobSize, knobSize);
+    driveSlider.setBounds (centerX, topY + labelH + 6, knobSize, knobSize);
 }
